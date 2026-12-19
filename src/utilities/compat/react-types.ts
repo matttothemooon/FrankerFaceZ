@@ -27,6 +27,9 @@ export type ReactNode = {
 	return: ReactNode | null;
 	sibling: ReactNode | null;
 	stateNode: ReactStateNode | Node | null;
+	pendingProps?: any;
+	memoizedProps?: any;
+	memoizedState?: any;
 };
 
 

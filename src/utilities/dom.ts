@@ -271,6 +271,21 @@ export function createElement(tag: string, props?: any, ...children: DomFragment
 }
 
 /**
+ * JSX types for {@link createElement}. TypeScript looks these up on the JSX
+ * factory itself, which keeps them separate from the global `JSX` namespace
+ * that Vue declares for its own templates.
+ */
+// eslint-disable-next-line @typescript-eslint/no-namespace
+export namespace createElement {
+	export namespace JSX {
+		export type Element = HTMLElement;
+		export interface IntrinsicElements {
+			[elemName: string]: any;
+		}
+	}
+}
+
+/**
  * Set the children of a {@link HTMLElement}. This is also used internally by
  * the {@link createElement} method.
  *

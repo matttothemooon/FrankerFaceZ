@@ -1121,7 +1121,7 @@ export function buildAddonProxy<TObj extends object, TNoProxy extends boolean = 
 	no_proxy?: TNoProxy
 ): TNoProxy extends true ? ProxyHandler<TObj> : TObj {
 
-	const handler = {
+	const handler: ProxyHandler<TObj> = {
 		get(obj: any, prop: string, receiver: unknown) {
 			// First, handle basic overrides behavior.
 			let value = overrides[prop];
@@ -1153,7 +1153,7 @@ export function buildAddonProxy<TObj extends object, TNoProxy extends boolean = 
 		}
 	};
 
-	return no_proxy ? handler : new Proxy<TObj>(thing, handler) as any;
+	return (no_proxy ? handler : new Proxy<TObj>(thing, handler)) as any;
 
 }
 

@@ -129,8 +129,9 @@ export default class Overrides extends Module<'chat.overrides'> {
 				const [, editor] = await Promise.all([vue.enable(), _editor]);
 				vue.component('override-editor', editor.default);
 
-				ve = new vue.Vue({
+				ve = new vue.Vue!({
 					el: createElement('div'),
+					// The editor reads these from `this.$vnode.data`.
 					render: h => h('override-editor', {
 						user,
 
@@ -141,13 +142,13 @@ export default class Overrides extends Module<'chat.overrides'> {
 						originalColor: user.color,
 
 						updateTip: () => tip.update(),
-						setColor: val => this.setColor(user.id, val),
+						setColor: (val: string) => this.setColor(user.id, val),
 						deleteColor: () => this.deleteColor(user.id),
-						setName: val => this.setName(user.id, val),
+						setName: (val: string) => this.setName(user.id, val),
 						deleteName: () => this.deleteName(user.id),
 
 						close: () => tip.hide()
-					})
+					} as any)
 				});
 
 				return ve.$el;
@@ -238,8 +239,9 @@ export default class Overrides extends Module<'chat.overrides'> {
 
 				const actions = this.resolve('chat.actions') as any;
 
-				ve = new vue.Vue({
+				ve = new vue.Vue!({
 					el: createElement('div'),
+					// The editor reads these from `this.$vnode.data`.
 					render: h => h('warn-editor', {
 						user: data.user,
 
@@ -253,7 +255,7 @@ export default class Overrides extends Module<'chat.overrides'> {
 						},
 
 						close: () => tip.hide()
-					})
+					} as any)
 				});
 
 				return ve.$el;

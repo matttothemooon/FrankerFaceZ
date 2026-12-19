@@ -8,11 +8,21 @@ import {SourcedSet} from 'utilities/object';
 import type Chat from '.';
 import type Room from './room';
 import type { BadgeAssignment } from './types';
+import type Emotes from './emotes';
+
+/** The chat module, with the emotes module that gets injected into it. */
+type UserManager = Chat & { emotes: Emotes };
+
+/** Chat and rooms both keep lookup tables of their users. */
+type UserContainer = {
+	users: Record<string, User | null>;
+	user_ids: Record<string, User | null>;
+};
 
 export default class User {
 
 	// Parent
-	manager: Chat;
+	manager: UserManager;
 	room: Room | null;
 
 	// State
@@ -27,7 +37,7 @@ export default class User {
 
 
 	constructor(manager: Chat, room: Room | null, id: string | null, login: string | null) {
-		this.manager = manager;
+		this.manager = manager as UserManager;
 		this.room = room;
 
 		this.emote_sets = null;
@@ -37,7 +47,7 @@ export default class User {
 		this.login = login;
 
 		if ( id )
-			(room ?? manager).user_ids[id] = this;
+			(((room ?? manager) as unknown) as UserContainer).user_ids[id] = this;
 	}
 
 	destroy() {
@@ -54,13 +64,13 @@ export default class User {
 		if ( this.badges )
 			this.badges = null;
 
-		const parent = this.room || this.manager;
+		const parent = this._container;
 
 		if ( parent ) {
 			if ( this._login && parent.users && parent.users[this._login] === this )
 				parent.users[this._login] = null;
 
-			if ( parent.user_ids && parent.user_ids[this._id] === this )
+			if ( this._id && parent.user_ids && parent.user_ids[this._id] === this )
 				parent.user_ids[this._id] = null;
 		}
 	}
@@ -87,6 +97,11 @@ export default class User {
 		return 0;
 	}
 
+	/** The room or chat module that this user belongs to. */
+	get _container() {
+		return ((this.room || this.manager) as unknown) as UserContainer;
+	}
+
 	get id() {
 		return this._id;
 	}
@@ -99,7 +114,7 @@ export default class User {
 		if ( this._login === val )
 			return;
 
-		const obj = this.room || this.manager;
+		const obj = this._container;
 
 		if ( this._login ) {
 			const old_user = obj.users[this._login];

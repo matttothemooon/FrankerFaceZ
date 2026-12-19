@@ -98,14 +98,14 @@ export type SettingType<K extends AllSettingsKeys> =
 	unknown;
 
 export type SettingMetadata = {
-	uses: number[];
+	uses: number[] | null;
 };
 
 
 // Usable Definitions
 
 export type OptionalSettingDefinitionKeys = 'type';
-export type ForbiddenSettingDefinitionKeys = '__source' | 'ui';
+export type ForbiddenSettingDefinitionKeys = 'ui';
 
 export type SettingDefinition<T> = Omit<
 	PartialPartial<FullSettingDefinition<T>, OptionalSettingDefinitionKeys>,
@@ -165,6 +165,9 @@ export type SettingUi_Basic = {
 
 	description?: string;
 	desc_i18n_key?: string;
+
+	/** If true, entries in `data` will not be given automatic i18n keys. */
+	no_i18n?: boolean;
 
 	/**
 	 * Optional. If present, this method will be used to retrieve an array of
@@ -243,6 +246,9 @@ export type SettingTypeUiDefinition<T> = SettingUi_TextBox | SettingUi_CheckBox 
 // We also support other components, if the component doesn't match.
 export type SettingOtherUiDefinition = SettingUi_Basic & {
 	component: Exclude<string, ExtractKey<SettingTypeUiDefinition<any>, 'component'>>;
+
+	/** Custom components may accept any extra data they need. */
+	[key: string]: any;
 }
 
 // The final combined definition.
@@ -307,7 +313,7 @@ export type SettingsTypeHandler = {
 
 	get(
 		key: string,
-		profiles: SettingsProfile[],
+		profiles: Iterable<SettingsProfile>,
 		definition: SettingDefinition<any>,
 		log: Logger,
 		ctx: SettingsContext

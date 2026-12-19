@@ -473,14 +473,14 @@ export default class ExperimentManager extends Module<'experiments', ExperimentE
 		} catch(err) {
 			/* :thinking: */
 			try {
-				stack = err.stack;
+				stack = (err as Error).stack;
 			} catch(err_again) { /* aww */ }
 		}
 
 		if ( ! stack )
 			return;
 
-		stack = stack.split(/\s*\n+\s*/g).filter(x => x.startsWith('at '));
+		stack = stack.split(/\s*\n+\s*/g).filter((x: string) => x.startsWith('at '));
 
 		let external = false;
 
