@@ -482,7 +482,7 @@ export default class Input extends Module {
 				this.updatePreview(inst, target);
 		}*/
 
-		for(const target of node.querySelectorAll?.('img.chat-line__message--emote')) {
+		for(const target of node.querySelectorAll?.('img.chat-line__message--emote') ?? []) {
 			if ( target && (target.dataset.ffzId || target.src.startsWith('https://static-cdn.jtvnw.net/emoticons/v2/__FFZ__')) )
 				this.updatePreview(inst, target);
 		}

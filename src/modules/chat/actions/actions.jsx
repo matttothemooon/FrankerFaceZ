@@ -817,7 +817,7 @@ export default class Actions extends Module {
 			u.moderator = line.props.isCurrentUserModerator ?? line.props.hasModPermissions;
 			u.staff = line.props.isCurrentUserStaff;
 			u.lead_moderator = this.isCurrentUserLeadMod();
-			u.reply_mode = this.parent.context.get('chat.replies.style'),
+			u.reply_mode = this.parent.context.get('chat.replies.style');
 			u.can_reply = can_reply;
 		}
 

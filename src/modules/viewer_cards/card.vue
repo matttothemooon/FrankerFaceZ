@@ -67,7 +67,7 @@
 								:data-title="t('viewer-card.months-tip', 'Subscribed for {months, plural, one {# month} other {# months}}', {months: subscription.months})"
 								class="ffz-tooltip ffz-i-star viewer-card-drag-cancel"
 							>
-								{{ t('viewer-card.months', '{months, plural, one {# month} other {# months}}', {months: subscription.months}) }}
+								{{ subscriptionMonths }}
 							</span>
 						</div>
 					</div>
@@ -164,6 +164,10 @@ export default {
 	},
 
 	computed: {
+		subscriptionMonths() {
+			return this.t('viewer-card.months', '{months, plural, one {# month} other {# months}}', {months: this.subscription?.months});
+		},
+
 		login() {
 			if ( this.loaded )
 				return this.user.login;

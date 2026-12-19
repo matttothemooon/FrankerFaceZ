@@ -1417,13 +1417,13 @@ export default class ChatHook extends Module {
 
 			if ( ! inst.client?.reconnect )
 				inst.addMessage({
-					type: t.chat_types.Notice,
-					message: t.i18n.t('chat.reconnect.unable', 'FFZ is unable to force chat to reconnect.')
+					type: this.chat_types.Notice,
+					message: this.i18n.t('chat.reconnect.unable', 'FFZ is unable to force chat to reconnect.')
 				});
 			else {
 				inst.addMessage({
-					type: t.chat_types.Notice,
-					message: t.i18n.t('chat.reconnect', 'FFZ is forcing chat to reconnect...')
+					type: this.chat_types.Notice,
+					message: this.i18n.t('chat.reconnect', 'FFZ is forcing chat to reconnect...')
 				});
 
 				inst.client.reconnect();
@@ -1896,7 +1896,7 @@ export default class ChatHook extends Module {
 
 		let rewardID;
 		if (isAutomaticReward)
-			rewardID = `${inst.props.channelID}:${data.reward.reward_type}`;
+			rewardID = `${service.props.channelID}:${data.reward.reward_type}`;
 		else
 			rewardID = data.reward.id;
 

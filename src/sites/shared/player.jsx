@@ -2241,7 +2241,7 @@ export default class PlayerBase extends Module {
 			if ( tries < 2 )
 				this.parent.awaitElement(
 					'.autoplay-vod__content-container button',
-					this.props.containerRef || t.fine.getChildNode(this),
+					inst.props.containerRef || this.fine.getChildNode(inst),
 					1000
 				).then(() => {
 					this.addErrorResetButton(inst, (tries || 0) + 1);
