@@ -11,7 +11,7 @@
 				class="tw-flex-grow-1 tw-mg-l-1 tw-border-radius-medium tw-font-size-6 tw-pd-x-1 tw-pd-y-05 ffz-select"
 			>
 				<template v-for="(mon, idx) in monitors">
-					<option :value="mon">
+					<option :key="idx" :value="mon">
 						{{ idx + 1 }}. {{ mon.label }} ({{ mon.width }}&times;{{ mon.height }})
 					</option>
 				</template>
@@ -42,10 +42,6 @@ export default {
 		}
 	},
 
-	created() {
-		this.detectMonitors();
-	},
-
 	watch: {
 		selected() {
 			if ( ! this.ready || ! this.selected )
@@ -60,6 +56,10 @@ export default {
 			data.width = this.selected.width;
 			data.height = this.selected.height;
 		}
+	},
+
+	created() {
+		this.detectMonitors();
 	},
 
 	methods: {

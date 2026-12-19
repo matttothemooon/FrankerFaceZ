@@ -23,7 +23,7 @@ const SHRINK_X = MODIFIER_FLAGS.ShrinkX,
 const EMOTE_CLASS = 'chat-image chat-line__message--emote',
 	//WHITESPACE = /^\s*$/,
 	//LINK_REGEX = /([^\w@#%\-+=:~])?((?:(https?:\/\/)?(?:[\w@#%\-+=:~]+\.)+[a-z]{2,6}(?:\/[\w./@#%&()\-+=:?~]*)?))([^\w./@#%&()\-+=:?~]|\s|$)/g,
-	NEW_LINK_REGEX = /(?:(https?:\/\/)?((?:[\w#%\-+=:~]+\.)+[a-z]{2,10}(?:\/[\w./#%&@()\-+=:?~]*[^\s\.!,?])?))/g,
+	NEW_LINK_REGEX = /(?:(https?:\/\/)?((?:[\w#%\-+=:~]+\.)+[a-z]{2,10}(?:\/[\w./#%&@()\-+=:?~]*[^\s.!,?])?))/g,
 	//OLD_NEW_LINK_REGEX = /(?:(https?:\/\/)?((?:[\w#%\-+=:~]+\.)+[a-z]{2,10}(?:\/[\w./#%&@()\-+=:?~]*)?))/g,
 	//MENTION_REGEX = /([^\w@#%\-+=:~])?(@([^\u0000-\u007F]+|\w+)+)([^\w./@#%&()\-+=:?~]|\s|$)/g; // eslint-disable-line no-control-regex
 	MENTION_REGEX = /^(['"*([{<\\/]*)(@)((?:[^\u0000-\u007F]|[\w-])+)(?:\b|$)/; // eslint-disable-line no-control-regex
@@ -322,18 +322,16 @@ export const Replies = {
 // Mentions
 // ============================================================================
 
-function mention_processAll(tokens, msg, user, color_mentions) {
-	const can_highlight_user = user && user.login && user.login == msg.user.login && ! this.context.get('chat.filtering.process-own'),
-		priority = this.context.get('chat.filtering.mention-priority');
+function mention_processAll(chat, tokens, msg, user, color_mentions) {
+	const can_highlight_user = user && user.login && user.login == msg.user.login && ! chat.context.get('chat.filtering.process-own'),
+		priority = chat.context.get('chat.filtering.mention-priority');
 
-	let login, display, mentionable = false;
+	let login, display;
 	if ( user && user.login && ! can_highlight_user ) {
 		login = user.login.toLowerCase();
 		display = user.displayName && user.displayName.toLowerCase();
 		if ( display === login )
 			display = null;
-
-		mentionable = true;
 	}
 
 	const out = [];
@@ -348,12 +346,12 @@ function mention_processAll(tokens, msg, user, color_mentions) {
 		for(const segment of token.text.split(/ +/)) {
 			const match = /^(@?)(\S+?)(?:\b|$)/.exec(segment);
 			if ( match ) {
-				let recipient = match[2],
-					has_at = match[1] === '@',
-					mentioned = false;
+				const recipient = match[2],
+					has_at = match[1] === '@';
+				let mentioned = false;
 
 				const rlower = recipient ? recipient.toLowerCase() : '',
-					color = this.color_cache ? this.color_cache.get(rlower) : null;
+					color = chat.color_cache ? chat.color_cache.get(rlower) : null;
 
 				if ( rlower === login || rlower === display )
 					mentioned = true;
@@ -380,7 +378,7 @@ function mention_processAll(tokens, msg, user, color_mentions) {
 					});
 
 					if ( mentioned )
-						this.applyHighlight(msg, priority, null, 'mention', true);
+						chat.applyHighlight(msg, priority, null, 'mention', true);
 
 					// Push the remaining text from the token.
 					text.push(segment.substr(match[0].length));
@@ -434,7 +432,7 @@ export const Mentions = {
 			color_mentions = this.context.get('chat.filtering.color-mentions');
 
 		if ( all_mentions )
-			return mention_processAll.call(this, tokens, msg, user, color_mentions);
+			return mention_processAll(this, tokens, msg, user, color_mentions);
 
 		const can_highlight_user = user && user.login && user.login == msg.user.login && ! this.context.get('chat.filtering.process-own'),
 			priority = this.context.get('chat.filtering.mention-priority');
@@ -1312,13 +1310,13 @@ export const AddonEmotes = {
 			hoverSrcSet = big ? token.animSrcSet2 : token.animSrcSet;
 		}
 
-		let style = undefined, outerStyle = undefined;
+		let style, outerStyle;
 		const mods = token.modifiers || [], ml = mods.length,
 			effects = token.modifier_flags,
 			is_big = (token.big && ! token.can_big && token.height);
 
 		let as_bg = (this.emotes.activeAsBackgroundMask & effects) !== 0;
-		let no_wide = (this.emotes.activeNoWideMask & effects) !== 0;
+		const no_wide = (this.emotes.activeNoWideMask & effects) !== 0;
 
 		if ( no_wide || effects || ml ) {
 			// We need to calculate the size of the emote and the biggest
@@ -1628,19 +1626,19 @@ export const AddonEmotes = {
 
 					const target = this.emotes.getTargetEmote();
 
-					let style = {
+					const style = {
 						width: (target.width ?? 28) * 2,
 						height: (target.height ?? 28) * 2
 					};
 
-					let outerStyle = {
+					const outerStyle = {
 						width: style.width,
 						height: style.height
 					};
 
 
-					let as_bg = (this.emotes.activeAsBackgroundMask & effects) !== 0;
-					let no_wide = (this.emotes.activeNoWideMask & effects) !== 0;
+					const as_bg = (this.emotes.activeAsBackgroundMask & effects) !== 0;
+					const no_wide = (this.emotes.activeNoWideMask & effects) !== 0;
 
 					let changed = false;
 
@@ -1719,12 +1717,13 @@ export const AddonEmotes = {
 							data-modifiers={emote.id}
 							data-effects={effects}
 						>
-							{as_bg
-								? <div
+							{as_bg ? (
+								<div
 									class={`${EMOTE_CLASS} ffz--pointer-events ffz-tooltip ffz-emote`}
 									style={style}
 								/>
-								: <img
+							) : (
+								<img
 									class={`${EMOTE_CLASS} ffz--pointer-events ffz-tooltip ffz-emote`}
 									src={target.src}
 									srcSet={target.srcSet}
@@ -1732,7 +1731,7 @@ export const AddonEmotes = {
 									height={style ? undefined : `${target.height * 2}px`}
 									onLoad={tip.update}
 								/>
-							}
+							)}
 						</div>
 					</div>);
 				}
@@ -2022,7 +2021,7 @@ export const Emoji = {
 			}
 
 			const text = replace ?
-				token.text.replace(JOINER_REPLACEMENT, "\u200d") :
+				token.text.replace(JOINER_REPLACEMENT, '\u200d') :
 				token.text;
 
 			splitter.lastIndex = 0;
@@ -2281,25 +2280,25 @@ export const Gifs = {
 				href={token.animUrl}
 				onClick={this.handleLinkClick}
 			>
-			<img
-				class={`chat-image ffz--gif-embed__image${hover ? ' ffz-hover-emote' : ''}`}
-				src={token.url}
-				alt={token.title}
-				data-normal-src={hover ? token.staticUrl : undefined}
-				data-hover-src={hover ? token.animUrl : undefined}
-				onLoad={() => this.emit('chat:image-load')}
-			/>
+				<img
+					class={`chat-image ffz--gif-embed__image${hover ? ' ffz-hover-emote' : ''}`}
+					src={token.url}
+					alt={token.title}
+					data-normal-src={hover ? token.staticUrl : undefined}
+					data-hover-src={hover ? token.animUrl : undefined}
+					onLoad={() => this.emit('chat:image-load')} // eslint-disable-line react/jsx-no-bind
+				/>
 			</a>
-				<div class="ffz--gif-report-overlay">
-					<button
-						class="ffz-tooltip ffz--gif-report-btn"
-						data-tooltip-type="html"
-						data-title={this.i18n.t('chat.gif.report', 'Report GIF')}
-						onClick={e => this.reportGif(e, token)}
-					>
-						<figure class="ffz-i-flag" />
-					</button>
-				</div>
+			<div class="ffz--gif-report-overlay">
+				<button
+					class="ffz-tooltip ffz--gif-report-btn"
+					data-tooltip-type="html"
+					data-title={this.i18n.t('chat.gif.report', 'Report GIF')}
+					onClick={e => this.reportGif(e, token)} // eslint-disable-line react/jsx-no-bind
+				>
+					<figure class="ffz-i-flag" />
+				</button>
+			</div>
 		</div>)
 	},
 
@@ -2308,8 +2307,8 @@ export const Gifs = {
 			return;
 
 		const gif = msg.ffz_gif,
-		anim = this.context.get('chat.gifs.animated'),
-		static_url = getStaticGifUrl(gif.url);
+			anim = this.context.get('chat.gifs.animated'),
+			static_url = getStaticGifUrl(gif.url);
 
 		if ( ! this.context.get('chat.gifs.enabled') )
 			return [{
@@ -2320,17 +2319,17 @@ export const Gifs = {
 				anim
 			}];
 
-			return [{
-				type: 'gif',
-				url: anim === 1 ? gif.url : static_url,
-				staticUrl: static_url,
-				animUrl: gif.url,
-				anim,
-				title: gif.title,
-				id: gif.id,
-				room_id: msg.roomId,
-				user_id: msg.user?.id
-			}];
+		return [{
+			type: 'gif',
+			url: anim === 1 ? gif.url : static_url,
+			staticUrl: static_url,
+			animUrl: gif.url,
+			anim,
+			title: gif.title,
+			id: gif.id,
+			room_id: msg.roomId,
+			user_id: msg.user?.id
+		}];
 	}
 }
 

@@ -82,9 +82,9 @@ function appearLeaveToKeyframes(source, multi = 1, offset = 0, has_var = false) 
 	for(const line of source) {
 		const pct = (line[0] * multi) + offset;
 
-		let vr, tx, scale, ty;
-		vr = has_var ? `var(--ffz-effect-transforms) ` : '';
-		tx = line[1] === 0 ? '' : `translateX(${line[1]}px) `;
+		const vr = has_var ? `var(--ffz-effect-transforms) ` : '',
+			tx = line[1] === 0 ? '' : `translateX(${line[1]}px) `;
+		let scale, ty;
 
 		if ( line.length === 4 ) {
 			scale = `scale(${line[2]})`;
@@ -642,14 +642,14 @@ export default class Emotes extends Module {
 		const overrides = {},
 			warnings = {};
 
-		overrides.addFilter = (filter) => {
+		overrides.addFilter = filter => {
 			if ( filter )
 				filter.__source = addon_id;
 
 			return this.addFilter(filter);
 		}
 
-		overrides.addAliasFilter = (filter) => {
+		overrides.addAliasFilter = filter => {
 			if ( filter )
 				filter.__source = addon_id;
 
@@ -717,7 +717,7 @@ export default class Emotes extends Module {
 		}
 
 		if ( is_dev ) {
-			overrides.removeFilter = (filter) => {
+			overrides.removeFilter = filter => {
 				let type;
 				if ( typeof filter === 'string' ) type = filter;
 				else type = filter.type;
@@ -729,7 +729,7 @@ export default class Emotes extends Module {
 				return this.removeFilter(filter);
 			}
 
-			overrides.removeAliasFilter = (filter) => {
+			overrides.removeAliasFilter = filter => {
 				let type;
 				if ( typeof filter === 'string' ) type = filter;
 				else type = filter.type;
@@ -1177,7 +1177,7 @@ export default class Emotes extends Module {
 			return;
 
 		// Get the current channel.
-		let room_id = this.parent.context.get('context.channelID'),
+		const room_id = this.parent.context.get('context.channelID'),
 			room_login = this.parent.context.get('context.channel');
 
 		// And now get the current user's available emote sets.
@@ -1272,7 +1272,8 @@ export default class Emotes extends Module {
 		if ( ! this.parent.context.get('chat.effects.enable') )
 			return null;
 
-		let filter, transformOrigin, transform, animation, animations = [];
+		const animations = [];
+		let filter, transformOrigin, transform, animation;
 
 		for(const input of this.activeEffectStyles) {
 			if ( (flags & input.flags) !== input.flags )
@@ -2290,7 +2291,7 @@ export default class Emotes extends Module {
 	}
 
 
-	processEmote(emote, set_id) {
+	processEmote(emote, set_id) { // eslint-disable-line class-methods-use-this
 		if ( ! emote.id || ! emote.name || ! emote.urls )
 			return null;
 
@@ -2585,7 +2586,7 @@ export default class Emotes extends Module {
 		const bad_emotes = [];
 
 		for(const emote of ems) {
-			let processed = this.processEmote(emote, set_id);
+			const processed = this.processEmote(emote, set_id);
 			if ( ! processed ) {
 				bad_emotes.push(emote);
 				continue;
@@ -2686,7 +2687,7 @@ export default class Emotes extends Module {
 		}
 
 		if ( emote.modifier && emote.mask?.[1] ) {
-			output = (output || '') + `.modified-emote[data-modifiers~="${emote.id}"] > .chat-line__message--emote {
+			output = `${output || ''  }.modified-emote[data-modifiers~="${emote.id}"] > .chat-line__message--emote {
 	-webkit-mask-image: url("${emote.mask[1]}");
 	-webkit-mask-position: center center;
 }`

@@ -93,7 +93,7 @@ export default class Room {
 			this.manager.room_ids[this._id] = null;
 	}
 
-0
+	0
 	merge(other) {
 		if ( ! this.login && other.login )
 			this.login = other.login;
@@ -176,7 +176,7 @@ export default class Room {
 
 
 
-	_unloadAddon(addon_id) {
+	_unloadAddon(addon_id) { // eslint-disable-line class-methods-use-this, no-unused-vars
 		// TODO: This
 		return 0;
 	}

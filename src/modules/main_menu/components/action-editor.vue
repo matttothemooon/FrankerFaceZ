@@ -50,8 +50,7 @@
 							class="tw-border-radius-medium ffz-font-size-6 tw-full-width ffz-select tw-pd-l-1 tw-pd-r-3 tw-pd-y-05 tw-mg-y-05"
 						>
 							<option
-								v-for="(r, key) in data.renderers"
-								v-if="supportsRenderer(key)"
+								v-for="(r, key) in supportedRenderers"
 								:key="key"
 								:value="key"
 							>
@@ -500,6 +499,14 @@ export default {
 	},
 
 	computed: {
+		supportedRenderers() {
+			const out = {};
+			for(const [key, r] of Object.entries(this.data.renderers ?? {}))
+				if ( this.supportsRenderer(key) )
+					out[key] = r;
+			return out;
+		},
+
 		json() {
 			return JSON.stringify(this.display)
 		},
@@ -827,7 +834,7 @@ export default {
 		},
 
 		maybeDynamic(data) {
-			let ap = data.appearance;
+			const ap = data.appearance;
 			if (ap?.type === 'dynamic') {
 				const act = this.action_def,
 					ffz = this.vuectx.getFFZ(),

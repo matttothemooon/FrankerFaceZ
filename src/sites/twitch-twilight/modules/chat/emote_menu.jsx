@@ -467,9 +467,9 @@ export default class EmoteMenu extends Module {
 				this._ffz_no_scan = false;
 
 				if ( ! this.props ||
-					 this.props.emotePickerSource === 'bits-rewards' ||
-					 ! has(this.props, 'channelID') ||
-					 ! t.chat.context.get('chat.emote-menu.enabled')
+						this.props.emotePickerSource === 'bits-rewards' ||
+						! has(this.props, 'channelID') ||
+						! t.chat.context.get('chat.emote-menu.enabled')
 				) {
 					return old_render.call(this);
 				}
@@ -492,22 +492,22 @@ export default class EmoteMenu extends Module {
 						channel_id={this.props.channelID}
 						loading={this.props.channelData?.loading || this.props.emoteSetsData?.loading}
 						error={this.props.channelData?.error || this.props.emoteSetsData?.error}
-						onClickToken={this.props.onClickToken}
 						giphy_enabled={this.props.giphyIsEnabled}
 						giphy_allowlisted={this.props.giphyIsAllowlisted}
 						giphy_api_key={this.props.giphyApiKey}
 						giphy_rating={this.props.giphyContentRating}
 						giphy_cooldown={this.props.gifCooldownSecondsRemaining}
-						onSelectGif={this.props.onSelectGif}
 						gif_tier={gif_tier}
 						gif_show_upsell={this.props.giphyFlags?.showUpsell}
+						show_gif_dot={this.props.showGifNewItemDot}
+						dismiss_gif_dot={this.props.onDismissGifNewItemDot}
+						onClickToken={this.props.onClickToken}
+						onSelectGif={this.props.onSelectGif}
 						onSubAtTier2={this._ffz_sub_at_tier2 ??= () => this.handleSubEvent({
 							action: 'click_checkout_button',
 							checkoutButtonTier: '2000',
 							subUpsellSource: 'giphy_keyboard'
 						})}
-						show_gif_dot={this.props.showGifNewItemDot}
-						dismiss_gif_dot={this.props.onDismissGifNewItemDot}
 					/>
 				</t.MenuErrorWrapper>)
 			}
@@ -692,11 +692,11 @@ export default class EmoteMenu extends Module {
 				// twitch's gifPickerConfig.contentRating. 'G_PG' allows 'G' and 'PG' and
 				// giphy's rating parameter is a ceiling, so request up to PG.
 				const ratings = {G_PG: 'pg'},
-				rating = ratings[this.props.rating] || 'g';
+					rating = ratings[this.props.rating] || 'g';
 
 				return query
-				? `https://api.giphy.com/v1/gifs/search?api_key=${this.props.apiKey}&q=${encodeURIComponent(query)}&rating=${rating}&limit=50&offset=${offset}`
-				: `https://api.giphy.com/v1/gifs/trending?api_key=${this.props.apiKey}&rating=${rating}&limit=50&offset=${offset}`;
+					? `https://api.giphy.com/v1/gifs/search?api_key=${this.props.apiKey}&q=${encodeURIComponent(query)}&rating=${rating}&limit=50&offset=${offset}`
+					: `https://api.giphy.com/v1/gifs/trending?api_key=${this.props.apiKey}&rating=${rating}&limit=50&offset=${offset}`;
 			}
 
 			handleQueryChange(value) {
@@ -712,7 +712,7 @@ export default class EmoteMenu extends Module {
 
 				try {
 					const resp = await fetch(this.buildURL(query, 0)),
-					data = await resp.json();
+						data = await resp.json();
 
 					this.setState({
 						results: data.data || [],
@@ -736,7 +736,7 @@ export default class EmoteMenu extends Module {
 
 				try {
 					const resp = await fetch(this.buildURL(this.state.query, this.state.offset)),
-					data = await resp.json();
+						data = await resp.json();
 
 					this.setState(prev => ({
 						results: prev.results.concat(data.data || []),
@@ -916,7 +916,7 @@ export default class EmoteMenu extends Module {
 							<button
 								key={gif.id}
 								class={`ffz--gif-picker-item${disabled ? ' ffz--gif-picker-item--disabled' : ''}`}
-								onClick={() => this.handleSelect(gif)}
+								onClick={() => this.handleSelect(gif)} // eslint-disable-line react/jsx-no-bind
 							>
 								<img src={gif.images.fixed_width_small.url} alt={gif.title} />
 								<span class="ffz--gif-picker-send">
@@ -1292,8 +1292,8 @@ export default class EmoteMenu extends Module {
 				if ( ! data.all_locked || ! data.locks )
 					return null;
 
-				let lock = data.locks[this.state.unlocked],
-					locks = Object.values(data.locks).filter(x => x.id !== 'cheer'),
+				let lock = data.locks[this.state.unlocked];
+				const locks = Object.values(data.locks).filter(x => x.id !== 'cheer'),
 					has_ffz = locks.filter(x => x.is_ffz).length > 0;
 
 				if ( ! lock && data.locks.length === 1 )
@@ -1885,7 +1885,7 @@ export default class EmoteMenu extends Module {
 					return;
 
 				const el = event.currentTarget,
-				remaining = el.scrollHeight - el.scrollTop - el.clientHeight;
+					remaining = el.scrollHeight - el.scrollTop - el.clientHeight;
 
 				if ( remaining < 200 )
 					this.gifSection.loadMore();
@@ -2156,10 +2156,10 @@ export default class EmoteMenu extends Module {
 			}
 
 			buildState(props, old_state) {
-				const state = Object.assign({}, old_state),
+				const state = Object.assign({}, old_state);
+				state.emote_modifiers = {};
 
-					data = state.set_data || {},
-					modifiers = state.emote_modifiers = {},
+				const data = state.set_data || {},
 					channel = state.channel_sets = [],
 					all = state.all_sets = [],
 					effects = state.effect_sets = [],
@@ -2710,8 +2710,8 @@ export default class EmoteMenu extends Module {
 					}
 				}
 
+				const wants_plan_info = false;
 				let wants_resub_info = false,
-					wants_plan_info = false,
 					has_new_effects = false;
 
 				const unlocked_effects = [...t.settings.provider.get('unlocked-effects', [])];
@@ -2822,7 +2822,7 @@ export default class EmoteMenu extends Module {
 			}
 
 
-			checkNewEffects(emotes, unlocked) {
+			checkNewEffects(emotes, unlocked) { // eslint-disable-line class-methods-use-this
 				let added = false;
 				for(const emote of emotes) {
 					if ( emote && ! emote.locked && emote.id && emote.provider === 'ffz' && ! unlocked.includes(emote.id) ) {
@@ -2859,8 +2859,8 @@ export default class EmoteMenu extends Module {
 
 					title = (provider === 'ffz-main' || emote_set.title_is_channel)
 						? source_name
-								? t.i18n.t('emote-menu.source-set', '{channel}\'s Emotes', {channel: source_name})
-								: t.i18n.t('emote-menu.main-set', 'Channel Emotes')
+							? t.i18n.t('emote-menu.source-set', '{channel}\'s Emotes', {channel: source_name})
+							: t.i18n.t('emote-menu.main-set', 'Channel Emotes')
 						: (emote_set.title || t.i18n.t('emote-menu.unknown-set', `Set #{set_id}`, {set_id: emote_set.id}));
 
 				let sort_key = pdata && pdata.sort_key || emote_set.sort;
@@ -2941,7 +2941,7 @@ export default class EmoteMenu extends Module {
 								name: emote.name,
 								extra: emote.filtered_aliases.map(alias => alias.toLowerCase()),
 								favorite: is_fav,
-								locked: locked,
+								locked,
 								hidden: known_hidden.includes(emote.id),
 								height: emote.height,
 								width: emote.width
@@ -3068,7 +3068,7 @@ export default class EmoteMenu extends Module {
 				if ( ! loading )
 					this.loadedOnce = true;
 
-				let tab, sets, is_emoji, is_favs, is_effect, is_gif;
+				let tab, sets, is_emoji, is_favs, is_gif;
 
 				if ( no_tabs ) {
 					sets = [
@@ -3086,7 +3086,6 @@ export default class EmoteMenu extends Module {
 
 					is_emoji = tab === 'emoji';
 					is_favs = tab === 'fav';
-					is_effect = tab === 'effect';
 					is_gif = tab === 'gif';
 
 					switch(tab) {
@@ -3128,7 +3127,7 @@ export default class EmoteMenu extends Module {
 									>
 										{tab === 'gif' ? (this.props.gif_tier >= 2 ? (
 											<t.GifSection
-												ref={r => this.gifSection = r}
+												ref={r => this.gifSection = r} // eslint-disable-line react/jsx-no-bind
 												apiKey={this.props.giphy_api_key}
 												rating={this.props.giphy_rating}
 												cooldown={this.props.giphy_cooldown}
@@ -3221,9 +3220,9 @@ export default class EmoteMenu extends Module {
 												placeholder={
 													is_gif ?
 														t.i18n.t('emote-menu.search-gifs', 'Search GIPHY') :
-													is_emoji ?
-														t.i18n.t('emote-menu.search-emoji', 'Search for Emoji') :
-														t.i18n.t('emote-menu.search', 'Search for Emotes')
+														is_emoji ?
+															t.i18n.t('emote-menu.search-emoji', 'Search for Emoji') :
+															t.i18n.t('emote-menu.search', 'Search for Emotes')
 												}
 												value={this.state.filter}
 												autoFocus

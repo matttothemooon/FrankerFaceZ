@@ -205,7 +205,7 @@ export default class Player extends PlayerBase {
 	}
 
 
-	checkCarousel(inst) {
+	checkCarousel(inst) { // eslint-disable-line class-methods-use-this, no-unused-vars
 		/*if ( this.settings.get('channel.hosting.enable') )
 			return;
 
@@ -260,7 +260,7 @@ export default class Player extends PlayerBase {
 	 * @memberof Player
 	 * @returns {void}
 	 */
-	repositionPlayer() {
+	repositionPlayer() { // eslint-disable-line class-methods-use-this
 		// TODO: New implementation that works.
 	}
 
@@ -270,7 +270,7 @@ export default class Player extends PlayerBase {
 		});
 	}
 
-	get hasSquadBar() {
+	get hasSquadBar() { // eslint-disable-line class-methods-use-this
 		// TODO: New implementation that works.
 		return false;
 	}

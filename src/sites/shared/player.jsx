@@ -645,7 +645,7 @@ export default class PlayerBase extends Module {
 			default: false,
 			ui: {
 				path: 'Player > General >> Playback',
-				title: "Pause/Unpause the player by clicking.",
+				title: 'Pause/Unpause the player by clicking.',
 				component: 'setting-check-box'
 			}
 		});
@@ -1383,7 +1383,7 @@ export default class PlayerBase extends Module {
 		if ( min >= max || max <= min )
 			gain = null;
 
-		let tip, tipcont, input, extra, fill, cont = container.querySelector('.ffz--player-gain');
+		let tip, input, extra, fill, cont = container.querySelector('.ffz--player-gain');
 		if ( ! gain ) {
 			if ( cont )
 				cont.remove();
@@ -1447,7 +1447,7 @@ export default class PlayerBase extends Module {
 						</div>
 					</div>
 				</div>
-				{tipcont = (<div class="ffz-il-tooltip ffz-il-tooltip--align-center ffz-il-tooltip--up" role="tooltip">
+				{(<div class="ffz-il-tooltip ffz-il-tooltip--align-center ffz-il-tooltip--up" role="tooltip">
 					<div>
 						{tip = (<div class="ffz--p-tip" />)}
 						{extra = (<div class="tw-regular ffz--p-value" />)}
@@ -1468,7 +1468,6 @@ export default class PlayerBase extends Module {
 		else {
 			input = cont.querySelector('input');
 			fill = cont.querySelector('.ffz--gain-value');
-			tipcont = cont.querySelector('.ffz-il-tooltip');
 			tip = cont.querySelector('.ffz-il-tooltip .ffz--p-tip');
 			extra = cont.querySelector('.ffz-il-tooltip .ffz--p-value');
 		}
@@ -1818,7 +1817,9 @@ export default class PlayerBase extends Module {
 				try {
 					ctx.addEventListener('statechange', evt);
 					ctx.resume();
-				} catch(err) { }
+				} catch(err) {
+					// The audio context may refuse to resume; the timer handles that.
+				}
 
 				return;
 			}
@@ -2102,7 +2103,7 @@ export default class PlayerBase extends Module {
 
 		if ( ! cont ) {
 			// We need the native clip button, so we can dispatch a click.
-			const on_click = e => {
+			const on_click = () => {
 				const native = getNativeClipButton(container);
 				if (native)
 					native.click();
@@ -2113,7 +2114,7 @@ export default class PlayerBase extends Module {
 					class="tw-align-items-center tw-align-middle tw-border-bottom-left-radius-medium tw-border-bottom-right-radius-medium tw-border-top-left-radius-medium tw-border-top-right-radius-medium tw-button-icon tw-button-icon--overlay ffz-core-button ffz-core-button--border ffz-core-button--overlay tw-inline-flex tw-interactive tw-justify-content-center tw-overflow-hidden tw-relative"
 					type="button"
 					data-a-target="ffz-player-clip-button"
-					onClick={on_click}
+					onClick={on_click} // eslint-disable-line react/jsx-no-bind
 				>
 					<div class="tw-align-items-center tw-flex tw-flex-grow-0">
 						<div class="tw-button-icon__icon">
@@ -2344,7 +2345,7 @@ export default class PlayerBase extends Module {
 		this.PlayerSource.check();
 		for(const inst of this.PlayerSource.instances) {
 			if ( ! player || player === findPlayer(inst.props) )
-				await inst.setSrc({isNewMediaPlayerInstance: false});
+				await inst.setSrc({isNewMediaPlayerInstance: false}); // eslint-disable-line no-await-in-loop -- reset players one at a time
 		}
 
 		if ( position > 0 )
@@ -2430,7 +2431,7 @@ export default class PlayerBase extends Module {
 	}
 
 
-	getUptime(inst) {
+	getUptime(inst) { // eslint-disable-line no-unused-vars -- TODO: Support multiple instances.
 		// TODO: Support multiple instances.
 		const source = this.getData(),
 			user = source?.props?.data?.user;
@@ -2459,7 +2460,7 @@ export default class PlayerBase extends Module {
 				return Promise.resolve(cache.broadcast_id);
 		}
 
-		return new Promise(async (s, f) => {
+		return new Promise((s, f) => {
 			if ( cache.updating ) {
 				cache.updating.push([s, f]);
 				return ;
@@ -2467,34 +2468,29 @@ export default class PlayerBase extends Module {
 
 			cache.channel_id = channel_id;
 			cache.updating = [[s,f]];
-			let id, err;
+			this.twitch_data.getBroadcastID(channel_id)
+				.then(result => [result, null], error => [null, error])
+				.then(([id, err]) => {
+					const waiters = cache.updating;
+					cache.updating = null;
 
-			try {
-				id = await this.twitch_data.getBroadcastID(channel_id);
-			} catch(error) {
-				id = null;
-				err = error;
-			}
+					if ( cache.channel_id !== channel_id ) {
+						err = new Error('Outdated');
+						cache.channel_id = null;
+						cache.broadcast_id = null;
+						cache.saved = 0;
+						for(const pair of waiters)
+							pair[1](err);
 
-			const waiters = cache.updating;
-			cache.updating = null;
+						return;
+					}
 
-			if ( cache.channel_id !== channel_id ) {
-				err = new Error('Outdated');
-				cache.channel_id = null;
-				cache.broadcast_id = null;
-				cache.saved = 0;
-				for(const pair of waiters)
-					pair[1](err);
+					cache.broadcast_id = id;
+					cache.saved = Date.now();
 
-				return;
-			}
-
-			cache.broadcast_id = id;
-			cache.saved = Date.now();
-
-			for(const pair of waiters)
-				err ? pair[1](err) : pair[0](id);
+					for(const pair of waiters)
+						err ? pair[1](err) : pair[0](id);
+				});
 		});
 	}
 

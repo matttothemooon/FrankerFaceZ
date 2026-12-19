@@ -120,7 +120,7 @@
 					>({{ formatDate(commit.date) }})</time>
 				</div>
 				<markdown :source="commit.message" />
-				<div v-for="entry in commit.segments" class="ffz--changelog-segment">
+				<div v-for="(entry, idx) in commit.segments" :key="idx" class="ffz--changelog-segment">
 					<strong>{{ entry.key }}</strong>
 					<markdown :source="entry.value" />
 				</div>
@@ -149,20 +149,16 @@
 
 import {get} from 'utilities/object';
 
-const TITLE_MATCH = /^(.+?)?\s*v?(\d+\.\d+\.\d+(?:\-[a-z0-9-]+)?)$/i,
+const TITLE_MATCH = /^(.+?)?\s*v?(\d+\.\d+\.\d+(?:-[a-z0-9-]+)?)$/i,
 	SETTING_REGEX = /\]\(~([^)]+)\)/g,
 	CHANGE_REGEX = /^\*\s*([^:]+?):\s*(.+)$/i,
 	ISSUE_REGEX = /(^|\s)#(\d+)\b/g;
 
 
 function linkify(text, repo) {
-	text = text.replace(SETTING_REGEX, (_, link) => {
-		return `](~${link})`
-	});
+	text = text.replace(SETTING_REGEX, (_, link) => `](~${link})`);
 
-	return text.replace(ISSUE_REGEX, (_, space, number) => {
-		return `${space}[#${number}](https://github.com/FrankerFaceZ/${repo}/issues/${number})`;
-	});
+	return text.replace(ISSUE_REGEX, (_, space, number) => `${space}[#${number}](https://github.com/FrankerFaceZ/${repo}/issues/${number})`);
 }
 
 
@@ -196,8 +192,8 @@ export default {
 					icon = null,
 					version = null,
 					author = null,
-					sections = {},
 					description = [];
+				const sections = {};
 
 				if ( /\bskiplog\b/i.test(input) && ! this.nonversion )
 					continue;
@@ -248,7 +244,7 @@ export default {
 					description = lines;
 				}
 
-				let message = description.join('\n').trim();
+				const message = description.join('\n').trim();
 
 				const segments = [];
 

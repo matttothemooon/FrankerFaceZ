@@ -125,7 +125,7 @@ export default class SocketClient extends Module {
 	}
 
 
-	onEnable() {
+	onEnable() { // eslint-disable-line class-methods-use-this
 		// We don't connect anymore.
 		// For now, stop connecting to the sockets for people using the
 		// API links experiment.

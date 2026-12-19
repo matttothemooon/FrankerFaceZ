@@ -19,8 +19,7 @@
 			/>
 		</div>
 		<div
-			v-if="expanded"
-			v-for="(mod, idx) in modifiers"
+			v-for="(mod, idx) in (expanded ? modifiers : [])"
 			:key="idx"
 			class="tw-pd-05 tw-flex tw-align-items-center tw-border-t"
 		>

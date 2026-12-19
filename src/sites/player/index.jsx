@@ -187,7 +187,7 @@ export default class PlayerSite extends BaseSite {
 			cont = (<div class="tw-mg-t-1 tw-border-t tw-pd-t-1 tw-full-width tw-relative ffz--cc-button">
 				{btn = (<button
 					class="tw-block tw-border-radius-medium tw-full-width ffz-interactable ffz-interactable--hover-enabled ffz-interactable--default tw-interactive"
-					onclick={handler}
+					onclick={handler} // eslint-disable-line react/jsx-no-bind
 				>
 					<div class="tw-align-items-center tw-flex tw-pd-05 tw-relative">
 						{lbl = <div class="ffz--label tw-flex-grow-1 tw-ellipsis" />}

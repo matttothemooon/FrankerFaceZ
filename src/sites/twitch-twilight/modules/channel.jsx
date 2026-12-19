@@ -521,7 +521,7 @@ export default class Channel extends Module {
 					// is actually a static string.
 					if ( typeof c === 'string' && /^[0-9,.]+$/.test(c) ) {
 						try {
-							const val = parseInt(c.replace(/[\.,]+/, ''), 10);
+							const val = parseInt(c.replace(/[.,]+/, ''), 10);
 							if ( ! isNaN(val) && isFinite(val) && val > 0 )
 								return val;
 						} catch(err) { /* no-op */ }
@@ -618,7 +618,7 @@ export default class Channel extends Module {
 			}
 		}
 
-		return new Promise(async (s, f) => {
+		return new Promise((s, f) => {
 			if ( cache.updating ) {
 				cache.updating.push([s, f]);
 				return ;
@@ -626,34 +626,29 @@ export default class Channel extends Module {
 
 			cache.channel_id = channel_id;
 			cache.updating = [[s,f]];
-			let data, err;
+			this.twitch_data.getUserSelf(channel_id)
+				.then(result => [result, null], error => [null, error])
+				.then(([data, err]) => {
+					const waiters = cache.updating;
+					cache.updating = null;
 
-			try {
-				data = await this.twitch_data.getUserSelf(channel_id);
-			} catch(error) {
-				data = null;
-				err = error;
-			}
+					if ( cache.channel_id !== channel_id ) {
+						err = new Error('Outdated');
+						cache.channel_id = null;
+						cache.data = null;
+						cache.saved = 0;
+						for(const pair of waiters)
+							pair[1](err);
 
-			const waiters = cache.updating;
-			cache.updating = null;
+						return;
+					}
 
-			if ( cache.channel_id !== channel_id ) {
-				err = new Error('Outdated');
-				cache.channel_id = null;
-				cache.data = null;
-				cache.saved = 0;
-				for(const pair of waiters)
-					pair[1](err);
+					cache.data = data;
+					cache.saved = Date.now();
 
-				return;
-			}
-
-			cache.data = data;
-			cache.saved = Date.now();
-
-			for(const pair of waiters)
-				err ? pair[1](err) : pair[0](data);
+					for(const pair of waiters)
+						err ? pair[1](err) : pair[0](data);
+				});
 		});
 	}
 
@@ -664,7 +659,7 @@ export default class Channel extends Module {
 				return Promise.resolve(cache.broadcast_id);
 		}
 
-		return new Promise(async (s, f) => {
+		return new Promise((s, f) => {
 			if ( cache.updating ) {
 				cache.updating.push([s, f]);
 				return ;
@@ -672,34 +667,29 @@ export default class Channel extends Module {
 
 			cache.channel_id = channel_id;
 			cache.updating = [[s,f]];
-			let id, err;
+			this.twitch_data.getBroadcastID(channel_id)
+				.then(result => [result, null], error => [null, error])
+				.then(([id, err]) => {
+					const waiters = cache.updating;
+					cache.updating = null;
 
-			try {
-				id = await this.twitch_data.getBroadcastID(channel_id);
-			} catch(error) {
-				id = null;
-				err = error;
-			}
+					if ( cache.channel_id !== channel_id ) {
+						err = new Error('Outdated');
+						cache.channel_id = null;
+						cache.broadcast_id = null;
+						cache.saved = 0;
+						for(const pair of waiters)
+							pair[1](err);
 
-			const waiters = cache.updating;
-			cache.updating = null;
+						return;
+					}
 
-			if ( cache.channel_id !== channel_id ) {
-				err = new Error('Outdated');
-				cache.channel_id = null;
-				cache.broadcast_id = null;
-				cache.saved = 0;
-				for(const pair of waiters)
-					pair[1](err);
+					cache.broadcast_id = id;
+					cache.saved = Date.now();
 
-				return;
-			}
-
-			cache.broadcast_id = id;
-			cache.saved = Date.now();
-
-			for(const pair of waiters)
-				err ? pair[1](err) : pair[0](id);
+					for(const pair of waiters)
+						err ? pair[1](err) : pair[0](id);
+				});
 		});
 	}
 }

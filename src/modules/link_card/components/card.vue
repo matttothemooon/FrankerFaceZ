@@ -150,38 +150,38 @@
 			/>
 		</keep-alive>
 		<div
-			class="tw-c-background-base tw-pd-05"
 			v-if="active_tab === 'urls'"
+			class="tw-c-background-base tw-pd-05"
 		>
 			<table v-if="embed && embed.urls && embed.urls.length">
 				<tbody
-					v-for="(url, idx) in embed.urls"
+					v-for="(entry, idx) in embed.urls"
 					:key="idx"
 				>
 					<tr>
 						<td class="tw-c-text-alt-2">{{ tNumber(idx + 1) }}.</td>
 						<td class="tw-pd-x-05 tw-word-break-all">
 							<a
-								:data-url="url.url"
-								:href="url.url"
+								:data-url="entry.url"
+								:href="entry.url"
 								rel="noreferrer noopener"
 								target="_blank"
 								class="ffz-link--inherit"
 							>
-								<lc-url :url="url.url" :show-protocol="true" />
+								<lc-url :url="entry.url" :show-protocol="true" />
 							</a>
 						</td>
 					</tr>
-					<tr v-if="url.shortened || (url.flags && url.flags.length)">
+					<tr v-if="entry.shortened || (entry.flags && entry.flags.length)">
 						<td>&nbsp;</td>
 						<td class="tw-pd-x-05">
 							<span
-								v-if="url.shortened"
+								v-if="entry.shortened"
 								class="ffz-pill"
 							>{{ t('link-card.shortened', 'shortened') }}</span>
 							<span
-								v-if="url.flags"
-								v-for="flag in url.flags"
+								v-for="(flag, fidx) in (entry.flags || [])"
+								:key="fidx"
 								class="ffz-pill ffz-pill--live"
 							>{{ flag }}</span>
 						</td>

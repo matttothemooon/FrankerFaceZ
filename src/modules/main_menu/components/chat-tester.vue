@@ -36,7 +36,7 @@
 					class="tw-block ffz-font-size-6 tw-full-width ffz-textarea ffz-mg-t-1p"
 					@blur="updateMessage"
 					@input="onMessageChange"
-				/>
+				>
 				<textarea
 					ref="message"
 					class="tw-block ffz-font-size-6 tw-full-width ffz-textarea ffz-mg-t-1p tw-border-bottom-left-radius-medium tw-border-bottom-right-radius-medium"
@@ -142,40 +142,41 @@
 		</div>
 
 		<div
-			v-for="item in log"
-			:key="item._id"
+			v-for="entry in log"
+			:key="entry._id"
 			class="tw-elevation-1 tw-border tw-pd-y-05 tw-pd-r-1 tw-mg-y-05 tw-flex tw-flex-nowrap tw-align-items-center"
-			:class="{'tw-c-background-base': item.pubsub, 'tw-c-background-alt-2': !item.pubsub}"
+			:class="{'tw-c-background-base': entry.pubsub, 'tw-c-background-alt-2': !entry.pubsub}"
 		>
 			<time class="tw-mg-l-05 tw-mg-r-1 tw-flex-shrink-0">
-				{{ tTime(item.timestamp, 'HH:mm:ss') }}
+				{{ tTime(entry.timestamp, 'HH:mm:ss') }}
 			</time>
-			<div v-if="item.pubsub" class="tw-flex-grow-1">
-				<div class="tw-mg-b-05 tw-border-b tw-pd-b-05">{{ item.topic }}</div>
-				<div v-html="highlightJson(item.data)" />
+			<div v-if="entry.pubsub" class="tw-flex-grow-1">
+				<div class="tw-mg-b-05 tw-border-b tw-pd-b-05">{{ entry.topic }}</div>
+				<!-- eslint-disable-next-line vue/no-v-html -- highlightJson escapes its output -->
+				<div v-html="highlightJson(entry.data)" />
 			</div>
-			<div v-else-if="item.chat" class="tw-flex-grow-1">
-				<div v-if="item.tags" class="ffz-ct--tags">
-					@<template v-for="(tag, key) in item.tags"><span class="ffz-ct--tag">{{ key }}</span>=<span class="ffz-ct--tag-value">{{ tag }}</span>;</template>
+			<div v-else-if="entry.chat" class="tw-flex-grow-1">
+				<div v-if="entry.tags" class="ffz-ct--tags">
+					@<template v-for="(tag, key) in entry.tags"><span :key="`k-${key}`" class="ffz-ct--tag">{{ key }}</span>=<span :key="`v-${key}`" class="ffz-ct--tag-value">{{ tag }}</span>;</template>
 				</div>
 				<div class="ffz-ct--prefix">
-					<template v-if="item.prefix">:<span v-if="item.user" class="ffz-ct--user">{{ item.user }}</span><span class="ffz-ct--prefix">{{ item.prefix }}</span></template>
-					<span class="ffz-ct--command">{{ item.command }}</span>
-					<template v-if="item.channel">#<span class="ffz-ct--channel">{{ item.channel }}</span></template>
+					<template v-if="entry.prefix">:<span v-if="entry.user" class="ffz-ct--user">{{ entry.user }}</span><span class="ffz-ct--prefix">{{ entry.prefix }}</span></template>
+					<span class="ffz-ct--command">{{ entry.command }}</span>
+					<template v-if="entry.channel">#<span class="ffz-ct--channel">{{ entry.channel }}</span></template>
 				</div>
-				<div v-if="item.last_param" class="ffz-ct--params">
-					<span v-for="para in item.params" class="ffz-ct--param">{{ para }}</span>
-					:<span class="ffz-ct--param">{{ item.last_param }}</span>
+				<div v-if="entry.last_param" class="ffz-ct--params">
+					<span v-for="(para, idx) in entry.params" :key="idx" class="ffz-ct--param">{{ para }}</span>
+					:<span class="ffz-ct--param">{{ entry.last_param }}</span>
 				</div>
 			</div>
 			<div v-else class="tw-flex-grow-1">
-				{{ item.data }}
+				{{ entry.data }}
 			</div>
 			<div class="tw-mg-l-1 tw-flex tw-flex-wrap tw-flex-column tw-justify-content-start tw-align-items-start">
 				<button
-					v-if="item.chat || item.pubsub"
+					v-if="entry.chat || entry.pubsub"
 					class="tw-button tw-button--text"
-					@click="replayItem(item)"
+					@click="replayItem(entry)"
 				>
 					<span class="tw-button__text ffz-i-arrows-cw">
 						{{ t('debug.chat-tester.replay', 'Replay') }}
@@ -183,7 +184,7 @@
 				</button>
 				<button
 					class="tw-button tw-button--text"
-					@click="copyItem(item)"
+					@click="copyItem(entry)"
 				>
 					<span class="tw-button__text ffz-i-docs">
 						{{ t('setting.copy-json', 'Copy') }}
@@ -212,8 +213,8 @@ const IGNORE_COMMANDS = [
 
 let LOADED_SAMPLES = [
 	{
-		"name": "Ping",
-		"data": "PING :tmi.twitch.tv"
+		'name': 'Ping',
+		'data': 'PING :tmi.twitch.tv'
 	}
 ];
 
@@ -228,7 +229,7 @@ export default {
 		const message = state?.ffz_ct_message ?? samples[0].data;
 		const topic = state?.ffz_ct_topic ?? samples[0].topic ?? '';
 
-		let is_custom = true;
+		const is_custom = true;
 		/*for(const item of samples) {
 			if ( ! item.topic )
 				item.topic = '';
@@ -384,7 +385,7 @@ export default {
 			if ( conn.ws )
 				conn.ws.onmessage = conn.onSocketMessage;
 
-			this.addLog("Started capturing chat.");
+			this.addLog('Started capturing chat.');
 
 			this.listening_chat = true;
 		},
@@ -400,7 +401,7 @@ export default {
 			if ( conn.ws )
 				conn.ws.onmessage = conn.onSocketMessage;
 
-			this.addLog("Stopped capturing chat.");
+			this.addLog('Stopped capturing chat.');
 
 			this.listening_chat = false;
 		},
@@ -451,7 +452,7 @@ export default {
 				return;
 
 			this.chat.on('site.subpump:pubsub-message', this.handlePubsub, this);
-			this.addLog("Started capturing PubSub.");
+			this.addLog('Started capturing PubSub.');
 
 			this.listening_pubsub = true;
 		},
@@ -461,7 +462,7 @@ export default {
 				return;
 
 			this.chat.off('site.subpump:pubsub-message', this.handlePubsub, this);
-			this.addLog("Stopped capturing PubSub.");
+			this.addLog('Stopped capturing PubSub.');
 
 			this.listening_pubsub = false;
 		},
@@ -589,7 +590,7 @@ export default {
 					data = JSON.parse(this.message);
 				} catch(err) {
 					console.error(err);
-					alert("Unable to parse message.");
+					alert('Unable to parse message.'); // eslint-disable-line no-alert -- developer tool
 					return;
 				}
 
@@ -612,7 +613,7 @@ export default {
 
 				} catch (err) {
 					console.error(err);
-					alert("Unable to parse message.");
+					alert('Unable to parse message.'); // eslint-disable-line no-alert -- developer tool
 					return;
 				}
 			}
