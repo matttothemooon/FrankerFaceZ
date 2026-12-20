@@ -123,13 +123,13 @@ export default class Metadata extends Module {
 							class="tw-border-radius-medium ffz-font-size-6 tw-pd-x-1 tw-pd-y-05 ffz-input tw-full-width"
 							type="text"
 							value={url}
-							onFocus={e => e.target.select()}
+							onFocus={e => e.target.select()} // eslint-disable-line react/jsx-no-bind
 						/>
 						{can_copy && <div class="tw-relative ffz-il-tooltip__container tw-mg-l-1">
 							<button
 								class="tw-align-items-center tw-align-middle tw-border-bottom-left-radius-medium tw-border-bottom-right-radius-medium tw-border-top-left-radius-medium tw-border-top-right-radius-medium tw-button-icon ffz-core-button ffz-core-button--border tw-inline-flex tw-interactive tw-justify-content-center tw-overflow-hidden tw-relative"
 								aria-label={ this.i18n.t('metadata.uptime.copy', 'Copy to Clipboard') }
-								onClick={copy}
+								onClick={copy} // eslint-disable-line react/jsx-no-bind
 							>
 								<div class="tw-align-items-center tw-flex tw-flex-grow-0">
 									<span class="tw-button-icon__icon">
@@ -644,7 +644,7 @@ export default class Metadata extends Module {
 				if ( order != null )
 					el.style.order = order;
 
-				let subcontainer = container;
+				const subcontainer = container;
 
 				/*if ( button )
 					subcontainer = container.querySelector('.tw-flex:last-child') || container;

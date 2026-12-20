@@ -5,7 +5,7 @@
 // ============================================================================
 
 import Module from 'utilities/module';
-import {SERVER, SERVER3} from 'utilities/constants';
+import {SERVER3} from 'utilities/constants';
 import {has} from 'utilities/object';
 import { getBuster } from 'utilities/time';
 
@@ -273,7 +273,7 @@ export default class Emoji extends Module {
 	 * @param {string|number} style A chat.emoji.style value.
 	 * @returns {string} The folder under /static/emoji/images/.
 	 */
-	getImagePath(style) {
+	getImagePath(style) { // eslint-disable-line class-methods-use-this
 		if ( ! has(IMAGE_PATHS, style) )
 			style = 'twitter';
 

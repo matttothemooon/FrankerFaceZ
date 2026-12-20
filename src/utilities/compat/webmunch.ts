@@ -51,8 +51,10 @@ export type WebMunchEvents = {
 	':new-ready': [ids: Set<string>]
 };
 
+export type ChunkPredicate = (name: string | undefined, id: string | number) => boolean;
+
 export type Predicate = ((n: unknown) => boolean) & {
-	chunks?: string | string[];
+	chunks?: string | string[] | ChunkPredicate;
 	use_result?: boolean;
 };
 
@@ -739,18 +741,18 @@ export default class WebMunch extends Module<'site.web_munch', WebMunchEvents> {
 
 		let ids: Set<string>;
 		if ( this._original_store && predicate.chunks && this._chunk_names && Object.keys(this._chunk_names).length ) {
-			const chunk_pred = typeof predicate.chunks === 'function';
+			const chunk_pred = typeof predicate.chunks === 'function' ? predicate.chunks : null;
 			if ( ! chunk_pred && ! Array.isArray(predicate.chunks) )
-				predicate.chunks = [predicate.chunks];
+				predicate.chunks = [predicate.chunks as string];
 
-			const chunks = predicate.chunks,
+			const chunks = (chunk_pred ? [] : predicate.chunks) as (string | number)[],
 				names = this._chunk_names;
 
 			let id_list: string[] = [];
 			for(const [cs, modules] of this._original_store) {
 				let matched = false;
 				for(const c of cs) {
-					if ( chunk_pred ? chunks(names[c], c) : (chunks.includes(c) || chunks.includes(String(c)) || (names[c] && chunks.includes(names[c]))) ) {
+					if ( chunk_pred ? chunk_pred(names[c], c) : (chunks.includes(c) || chunks.includes(String(c)) || (names[c] && chunks.includes(names[c]))) ) {
 						matched = true;
 						break;
 					}

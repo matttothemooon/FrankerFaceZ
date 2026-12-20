@@ -105,7 +105,7 @@ export default class ModView extends Module {
 		const root = this.fine.getReactInstance(el);
 
 		let channel = null;
-		let node = this.fine.searchNode(root, n => {
+		this.fine.searchNode(root, n => {
 			let i = 0;
 			let state = n.memoizedState;
 			while(state != null && channel == null && i < 50) {
@@ -170,7 +170,7 @@ export default class ModView extends Module {
 			}
 		}
 
-		return new Promise(async (s, f) => {
+		return new Promise((s, f) => {
 			if ( cache.updating ) {
 				cache.updating.push([s, f]);
 				return ;
@@ -178,34 +178,29 @@ export default class ModView extends Module {
 
 			cache.channel_id = channel_id;
 			cache.updating = [[s,f]];
-			let data, err;
+			this.twitch_data.getChannelColor(channel_id)
+				.then(result => [result, null], error => [null, error])
+				.then(([data, err]) => {
+					const waiters = cache.updating;
+					cache.updating = null;
 
-			try {
-				data = await this.twitch_data.getChannelColor(channel_id);
-			} catch(error) {
-				data = null;
-				err = error;
-			}
+					if ( cache.channel_id !== channel_id ) {
+						err = new Error('Outdated');
+						cache.channel_id = null;
+						cache.data = null;
+						cache.saved = 0;
+						for(const pair of waiters)
+							pair[1](err);
 
-			const waiters = cache.updating;
-			cache.updating = null;
+						return;
+					}
 
-			if ( cache.channel_id !== channel_id ) {
-				err = new Error('Outdated');
-				cache.channel_id = null;
-				cache.data = null;
-				cache.saved = 0;
-				for(const pair of waiters)
-					pair[1](err);
+					cache.data = data;
+					cache.saved = Date.now();
 
-				return;
-			}
-
-			cache.data = data;
-			cache.saved = Date.now();
-
-			for(const pair of waiters)
-				err ? pair[1](err) : pair[0](data);
+					for(const pair of waiters)
+						err ? pair[1](err) : pair[0](data);
+				});
 		});
 	}
 

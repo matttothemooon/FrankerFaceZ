@@ -13,7 +13,7 @@ const DEFAULT = Symbol('default');
 
 
 export const basic: SettingsTypeHandler = {
-	get<T>(key: string, profiles: SettingsProfile[]) {
+	get<T>(key: string, profiles: Iterable<SettingsProfile>) {
 		for(const profile of profiles)
 			if ( profile.has(key) )
 				return [
@@ -25,7 +25,7 @@ export const basic: SettingsTypeHandler = {
 
 
 export const object_merge: SettingsTypeHandler = {
-	get<T>(key: string, profiles: SettingsProfile[], definition: SettingDefinition<any>, log: Logger) {
+	get<T>(key: string, profiles: Iterable<SettingsProfile>, definition: SettingDefinition<any>, log: Logger) {
 		const values: T[] = [],
 			sources: number[] = [];
 
@@ -53,7 +53,7 @@ export const object_merge: SettingsTypeHandler = {
 type UnwrapArray<T> = T extends Array<infer U> ? U : T;
 
 export const basic_array_merge: SettingsTypeHandler = {
-	get<T>(key: string, profiles: SettingsProfile[], definition: SettingDefinition<any>, log: Logger) {
+	get<T>(key: string, profiles: Iterable<SettingsProfile>, definition: SettingDefinition<any>, log: Logger) {
 		const values: UnwrapArray<T>[] = [],
 			sources: number[] = [];
 
@@ -91,7 +91,7 @@ export const array_merge: SettingsTypeHandler = {
 
 	get<T>(
 		key: string,
-		profiles: SettingsProfile[],
+		profiles: Iterable<SettingsProfile>,
 		definition: SettingDefinition<any>,
 		log: Logger,
 		ctx: SettingsContext
@@ -102,7 +102,7 @@ export const array_merge: SettingsTypeHandler = {
 		let trailing: UnwrapArray<T>[] = [];
 		let had_value = false;
 
-		let profs: (SettingsProfile | typeof DEFAULT)[] = profiles;
+		let profs: Iterable<SettingsProfile | typeof DEFAULT> = profiles;
 		if ( definition.inherit_default )
 			profs = [...profiles, DEFAULT];
 

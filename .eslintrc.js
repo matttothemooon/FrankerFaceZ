@@ -25,11 +25,17 @@ module.exports = {
 			'pragma': 'createElement'
 		}
 	},
+	'ignorePatterns': [
+		// Vendored third-party build; not maintained to our style.
+		'src/utilities/custom_denoflare_mqtt.js'
+	],
 	'globals': {
 		'import': false,
 		'require': false,
 		'__webpack_hash__': false,
 		'__git_commit__': false,
+		'__version_build__': false,
+		'globalThis': false,
 		'__version_major__': false,
 		'__version_minor__': false,
 		'__version_patch__': false,
@@ -38,6 +44,20 @@ module.exports = {
 		'FrankerFaceZ': false
 	},
 	'rules': {
+		// Editor components intentionally edit fields of the object passed in
+		// as their `value` prop; only flag reassigning a prop outright.
+		'vue/no-mutating-props': ['error', {shallowOnly: true}],
+		// Component names come from file names and are a public registry
+		// used by add-ons, so single-word names (card, page, ...) are kept.
+		'vue/multi-word-component-names': 'off',
+		// Adding line breaks inside elements changes the rendered whitespace
+		// of inline content, so leave element content formatting alone.
+		'vue/singleline-html-element-content-newline': 'off',
+		// Props are passed from plain JS (e.g. `pos_x`) and by add-ons, so
+		// renaming them would be a breaking change.
+		'vue/prop-name-casing': 'off',
+		'vue/attribute-hyphenation': ['warn', 'always', {ignore: ['getFFZ']}],
+		'vue/multiline-html-element-content-newline': 'off',
 		'require-atomic-updates': 'off',
 		'accessor-pairs': ['error'],
 		'block-scoped-var': ['error'],

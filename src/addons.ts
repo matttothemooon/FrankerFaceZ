@@ -108,7 +108,9 @@ export default class AddonManager extends Module<'addons'> {
 			title: 'Add-Ons',
 			no_filter: true,
 
-			getExtraTerms: () => Object.values(this.addons).map(addon => addon.search_terms),
+			getExtraTerms: () => Object.values(this.addons)
+				.map(addon => Array.isArray(addon) ? null : addon.search_terms)
+				.filter((terms): terms is string => !! terms),
 
 			getFFZ: () => this,
 			isReady: () => this.enabled,

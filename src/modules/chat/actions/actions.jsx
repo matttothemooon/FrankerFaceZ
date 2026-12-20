@@ -27,7 +27,7 @@ export default class Actions extends Module {
 		this.actions = {};
 		this.renderers = {};
 
-		this.filterAction = (x) => x.appearance &&
+		this.filterAction = x => x.appearance &&
 			this.renderers[x.appearance.type] &&
 			(! this.renderers[x.appearance.type].load || this.renderers[x.appearance.type].load(x.appearance)) &&
 			(! x.action || this.actions[x.action]);
@@ -252,7 +252,7 @@ export default class Actions extends Module {
 			if ( has(RENDERERS, key) )
 				this.addRenderer(key, RENDERERS[key]);
 
-		this.on('addon:fully-unload', addon_id => {
+		this.on('addons:fully-unload', addon_id => {
 			let removed = 0;
 			for(const [key, def] of Object.entries(this.actions)) {
 				if ( def?.__source === addon_id ) {
@@ -817,7 +817,7 @@ export default class Actions extends Module {
 			u.moderator = line.props.isCurrentUserModerator ?? line.props.hasModPermissions;
 			u.staff = line.props.isCurrentUserStaff;
 			u.lead_moderator = this.isCurrentUserLeadMod();
-			u.reply_mode = this.parent.context.get('chat.replies.style'),
+			u.reply_mode = this.parent.context.get('chat.replies.style');
 			u.can_reply = can_reply;
 		}
 

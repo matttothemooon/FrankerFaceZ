@@ -477,7 +477,7 @@ export class EventEmitter<
 	 */
 	listeners<K extends NamespacedEventKey<TNamespace, TEventMap>>(
 		event: K)
-	: ListenerInfo<NamespacedEventArgs<K, TNamespace, TEventMap>> {
+	: ListenerInfo<NamespacedEventArgs<K, TNamespace, TEventMap>>[] {
 		const list = this.__listeners[event];
 		return list ? Array.from(list) as any : [];
 	}

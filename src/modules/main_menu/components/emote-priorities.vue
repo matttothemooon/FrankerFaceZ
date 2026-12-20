@@ -56,7 +56,7 @@
 						<img
 							:src="provider.icon"
 							class="tw-image"
-						/>
+						>
 					</div>
 					<div>
 						<h4 v-if="! provider.name" class="ffz-font-size-4">
@@ -81,9 +81,7 @@
 
 import settingMixin from '../setting-mixin';
 import Sortable from 'sortablejs';
-import { deep_copy } from 'utilities/object';
 
-let last_id = 0;
 
 export default {
 	mixins: [settingMixin],

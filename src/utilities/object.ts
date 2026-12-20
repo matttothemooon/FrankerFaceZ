@@ -1166,7 +1166,7 @@ export class SourcedSet<T> {
 	 *
 	 * @param T The type of object to hold.
 	 */
-	constructor(use_set = false, source_sorter?: StringSortFn) {
+	constructor(use_set = false, source_sorter?: StringSortFn | null) {
 		this._use_set = use_set;
 		this._cache = use_set ? new Set<T>() : [];
 		this._sourceSortFn = source_sorter;

@@ -829,7 +829,7 @@ export default class SettingsManager extends Module<'settings', SettingsEvents> 
 	 * from the current provider.
 	 */
 	async changeProvider(key: string, transfer: boolean) {
-		if ( ! this.providers[key] || ! this.providers[key].supported() )
+		if ( ! this.providers[key] || ! this.providers[key].supported(this) )
 			throw new Error(`Invalid provider: ${key}`);
 
 		// If we're changing to the current provider... well, that doesn't make
@@ -1373,12 +1373,13 @@ export default class SettingsManager extends Module<'settings', SettingsEvents> 
 			if ( ! ui.key && ui.title )
 				ui.key = ui.title.toSnakeCase();
 
+			const ui_data = (ui as {data?: unknown}).data;
 			if ( (ui.component === 'setting-select-box' ||
 				  ui.component === 'setting-combo-box') &&
-				Array.isArray(ui.data) && ! ui.no_i18n
+				Array.isArray(ui_data) && ! ui.no_i18n
 			) {
 				const i18n_base = `${ui.i18n_key || `setting.entry.${key}`}.values`;
-				for(const value of ui.data) {
+				for(const value of ui_data) {
 					if ( value.i18n_key === undefined && value.value !== undefined )
 						value.i18n_key = `${i18n_base}.${value.value}`;
 				}

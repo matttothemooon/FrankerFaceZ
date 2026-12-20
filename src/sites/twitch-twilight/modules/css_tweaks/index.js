@@ -670,21 +670,18 @@ export default class CSSTweaks extends Module {
 	deleteVariable(key) { this.style.delete(`var--${key}`) }
 
 
-	loadFromContext() {
+	async loadFromContext() {
 		if ( this.chunks_loaded )
 			return;
 
-		return new Promise(async r => {
-			const raw = (await import(/* webpackChunkName: "site-css-tweaks" */ './styles.js')).default;
-			for(const key of raw.keys()) {
-				const k = key.slice(2, key.length - (key.endsWith('.scss') ? 5 : 4));
-				this.chunks[k] = raw(key).default;
-			}
+		const raw = (await import(/* webpackChunkName: "site-css-tweaks" */ './styles.js')).default;
+		for(const key of raw.keys()) {
+			const k = key.slice(2, key.length - (key.endsWith('.scss') ? 5 : 4));
+			this.chunks[k] = raw(key).default;
+		}
 
-			this.emit('site.layout:resize');
+		this.emit('site.layout:resize');
 
-			this.chunks_loaded = true;
-			r();
-		})
+		this.chunks_loaded = true;
 	}
 }

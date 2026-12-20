@@ -6,7 +6,7 @@ import { IS_FIREFOX } from 'src/utilities/constants';
 // ============================================================================
 
 import Module from 'utilities/module';
-import {debounce, has} from 'utilities/object';
+import {debounce} from 'utilities/object';
 
 const PORTRAIT_ROUTES = ['user', 'video', 'user-video', 'user-clip', 'user-videos', 'user-clips', 'user-collections', 'user-events', 'user-followers', 'user-following'];
 const MINIMAL_ROUTES = ['popout', 'embed-chat', 'dash-chat'];
@@ -440,11 +440,11 @@ export default class Layout extends Module {
 		}
 	}*/
 
-	updateNavLinks() {
+	updateNavLinks() { // eslint-disable-line class-methods-use-this
 
 	}
 
-	updatePortraitMode() {
+	updatePortraitMode() { // eslint-disable-line class-methods-use-this
 
 	}
 }

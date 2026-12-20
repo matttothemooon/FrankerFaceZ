@@ -18,7 +18,6 @@
 		"noImplicitThis": true,
 		"noImplicitReturns": false,
 		"moduleResolution": "Bundler",
-		"importsNotUsedAsValues": "error",
 		"allowSyntheticDefaultImports": true,
 		"noImplicitAny": true,
 		"paths": {

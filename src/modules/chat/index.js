@@ -136,9 +136,7 @@ export default class Chat extends Module {
 		});*/
 
 		this.settings.add('debug.link-resolver.source', {
-			process: (ctx, val) => {
-				return LINK_DATA_HOSTS[val] ?? LINK_DATA_HOSTS.Production;
-			},
+			process: (ctx, val) => LINK_DATA_HOSTS[val] ?? LINK_DATA_HOSTS.Production,
 
 			default: null,
 			ui: {
@@ -1470,17 +1468,17 @@ export default class Chat extends Module {
 			user_ids: 'Please use getUser()'
 		}, true);
 
-		overrides.iterateUsers = function*() {
+		overrides.iterateUsers = function *() {
 			for(const user of this.iterateUsers())
 				yield new Proxy(user, user_proxy);
 		}
 
-		overrides.iterateRooms = function*() {
+		overrides.iterateRooms = function *() {
 			for(const room of this.iterateRooms())
 				yield new Proxy(room, room_proxy);
 		}
 
-		overrides.iterateAllRoomsAndUsers = function*() {
+		overrides.iterateAllRoomsAndUsers = function *() {
 			for(const thing of this.iterateAllRoomsAndUsers())
 				yield new Proxy(thing, (thing instanceof Room)
 					? room_proxy
@@ -1529,13 +1527,13 @@ export default class Chat extends Module {
 
 		if ( is_dev ) {
 			overrides.getUser = (...args) => {
-				let result = this.getUser(...args);
+				const result = this.getUser(...args);
 				if ( result )
 					return new Proxy(result, user_proxy);
 			}
 
 			overrides.getRoom = (...args) => {
-				let result = this.getRoom(...args);
+				const result = this.getRoom(...args);
 				if ( result )
 					return new Proxy(result, room_proxy);
 			}
@@ -1617,7 +1615,7 @@ export default class Chat extends Module {
 			if ( has(LINK_PROVIDERS, key) )
 				this.addLinkProvider(LINK_PROVIDERS[key]);
 
-		this.on('chat:reload-data', flags => {
+		this.on('chat:reload-data', () => {
 			for(const room of this.iterateRooms())
 				room.load_data();
 		});
@@ -1633,7 +1631,7 @@ export default class Chat extends Module {
 
 		this.triggered_reload = false;
 
-		this.on('chat:ffz-command:reload', event => {
+		this.on('chat:ffz-command:reload', () => {
 			if ( this.triggered_reload )
 				return;
 
@@ -1645,7 +1643,7 @@ export default class Chat extends Module {
 			this.emit('chat:reload-data');
 		});
 
-		this.on('load_tracker:complete:chat-data', (list) => {
+		this.on('load_tracker:complete:chat-data', list => {
 			if ( this.triggered_reload ) {
 				const sc = this.resolve('site.chat');
 				if ( sc?.addNotice )
@@ -1655,7 +1653,7 @@ export default class Chat extends Module {
 			this.triggered_reload = false;
 		});
 
-		this.on('addon:fully-unload', addon_id => {
+		this.on('addons:fully-unload', addon_id => {
 			let removed = 0;
 			for(const [key, def] of Object.entries(this.link_providers)) {
 				if ( def?.__source === addon_id ) {
@@ -1715,7 +1713,7 @@ export default class Chat extends Module {
 
 					result.then(value => {
 						// If something is already running, don't override it.
-						let info = this._link_info[url];
+						const info = this._link_info[url];
 						if ( info )
 							return;
 
@@ -2688,7 +2686,7 @@ export default class Chat extends Module {
 				emote = emote_set?.emotes?.[token.id];
 
 			if ( emote ) {
-				let urls = (animated ? emote.animated : null) ?? emote.urls;
+				const urls = (animated ? emote.animated : null) ?? emote.urls;
 				let pair = getBiggestImage(urls);
 				if (! pair )
 					return null;
@@ -2962,7 +2960,7 @@ export default class Chat extends Module {
 	}
 
 
-	onProviderChange(key, value) {
+	onProviderChange(key) {
 		if ( key !== 'agreed-tos' && key !== 'declined-tos' )
 			return;
 
@@ -3016,8 +3014,8 @@ export default class Chat extends Module {
 
 	canReportGif() {
 		const site = this.resolve('site'),
-		user = site.getUser(),
-		web_munch = this.resolve('site.web_munch');
+			user = site.getUser(),
+			web_munch = this.resolve('site.web_munch');
 
 		let report_form;
 		try {
@@ -3034,11 +3032,11 @@ export default class Chat extends Module {
 		event.stopPropagation();
 
 		if ( ! this.canReportGif() )
-			 return false;
+			return false;
 
 		const site = this.resolve('site'),
-		web_munch = this.resolve('site.web_munch'),
-		report_form = web_munch.getModule('user-report');
+			web_munch = this.resolve('site.web_munch'),
+			report_form = web_munch.getModule('user-report');
 
 		site.store.dispatch({
 			type: 'core.modal.MODAL_SHOWN',

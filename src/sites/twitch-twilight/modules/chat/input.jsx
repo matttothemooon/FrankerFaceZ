@@ -7,7 +7,7 @@
 import Module from 'utilities/module';
 import { findReactFragment } from 'utilities/dom';
 
-import { SourcedSet, getTwitchEmoteSrcSet } from 'utilities/object';
+import { getTwitchEmoteSrcSet } from 'utilities/object';
 import { TWITCH_POINTS_SETS, TWITCH_GLOBAL_SETS, TWITCH_PRIME_SETS, KNOWN_CODES, REPLACEMENTS, REPLACEMENT_BASE, KEYS } from 'utilities/constants';
 
 import Twilight from 'site';
@@ -482,7 +482,7 @@ export default class Input extends Module {
 				this.updatePreview(inst, target);
 		}*/
 
-		for(const target of node.querySelectorAll?.('img.chat-line__message--emote')) {
+		for(const target of node.querySelectorAll?.('img.chat-line__message--emote') ?? []) {
 			if ( target && (target.dataset.ffzId || target.src.startsWith('https://static-cdn.jtvnw.net/emoticons/v2/__FFZ__')) )
 				this.updatePreview(inst, target);
 		}
@@ -560,7 +560,7 @@ export default class Input extends Module {
 		evt.stopImmediatePropagation();
 	}
 
-	removePreviewObserver(inst) {
+	removePreviewObserver(inst) { // eslint-disable-line class-methods-use-this
 		if ( inst._ffz_preview_observer ) {
 			inst._ffz_preview_observer.disconnect();
 			inst._ffz_preview_observer = null;
@@ -601,8 +601,6 @@ export default class Input extends Module {
 				this.props.emotes.splice(idx, 1, data);
 			else if ( idx !== -1 && ! data )
 				this.props.emotes.splice(idx, 1);
-			else
-				return;
 
 			// TODO: Somehow update other React state to deal with our
 			// injected changes. Making a shallow copy of the array
@@ -895,7 +893,7 @@ export default class Input extends Module {
 		// Twitch now calls this with (cmd, form, input), and the description,
 		// arguments and words come from the form.
 		if ( createElement )
-			inst.renderCommandSuggestion = function(cmd, form, input) {
+			inst.renderCommandSuggestion = function(cmd, form) {
 				const args = Array.isArray(form.commandArgs)
 					? form.commandArgs.map(arg => (<div class={`tw-mg-r-05${arg.isRequired ? '' : ' tw-c-text-alt'}`}>[{arg.name}]</div>))
 					: null;
@@ -942,8 +940,6 @@ export default class Input extends Module {
 		for(const set of sets) {
 			if ( ! set || ! set.emotes )
 				continue;
-
-			const source = set.source || 'ffz';
 
 			for(const emote of Object.values(set.emotes)) {
 				if ( ! emote || ! emote.id || ! emote.name || added_emotes.has(emote.name) )

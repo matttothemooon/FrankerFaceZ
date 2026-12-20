@@ -78,10 +78,10 @@ export class PubSubEvent<TMessage = any> extends FFZEvent<RawPubSubEventData> {
 	_obj?: TMessage;
 	_changed: boolean;
 
-	// This is assigned in super()
-	prefix: string;
-	trail: string;
-	event: {
+	// These are assigned in super()
+	declare prefix: string;
+	declare trail: string;
+	declare event: {
 		topic: string;
 		message: string;
 	};

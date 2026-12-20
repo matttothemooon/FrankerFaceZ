@@ -106,8 +106,8 @@ export default class TranslationUI extends Module {
 			requestKeys: () => this.i18n.requestKeys(),
 			updatePhrase: (key, phrase) => this.i18n.updatePhrase(key, phrase),
 
-			listen: (event, fn, ctx) => this.on(event, fn, ctx),
-			unlisten: (event, fn, ctx) => this.off(event, fn, ctx),
+			listen: (event, fn, ctx) => { this.on(event, fn, ctx) },
+			unlisten: (event, fn, ctx) => { this.off(event, fn, ctx) },
 
 			resize: e => ! this.dialog.exclusive && this.dialog.toggleSize(e),
 			close: e => ! this.dialog.exclusive && this.dialog.toggleVisible(e),

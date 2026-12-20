@@ -14,7 +14,7 @@ function do_number(
 		input = BAD;
 
 	if ( input !== BAD ) {
-		const bounds = definition.bounds;
+		const bounds = 'bounds' in definition ? definition.bounds : undefined;
 		if ( Array.isArray(bounds) ) {
 			if ( bounds.length >= 3 ) {
 				// [low, inclusive, high, inclusive]

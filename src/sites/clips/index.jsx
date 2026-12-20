@@ -195,7 +195,7 @@ export default class ClipsSite extends BaseSite {
 			cont = (<div class="ffz--cc-button">
 				{btn = (<button
 					class="tw-full-width ffz-interactable ffz-interactable--hover-enabled ffz-interactable--default tw-interactive"
-					onclick={handler}
+					onclick={handler} // eslint-disable-line react/jsx-no-bind
 				>
 					<div class="tw-align-items-center tw-c-text-alt tw-flex tw-pd-x-2 tw-pd-y-05">
 						{lbl = <div class="ffz--label tw-flex-grow-1 tw-ellipsis" />}

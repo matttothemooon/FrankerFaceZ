@@ -67,21 +67,6 @@ export default class Player extends PlayerBase {
 	}
 
 
-	repositionPlayer() {
-		if ( ! this._mover ) {
-			const el = document.querySelector('.channel-root__player');
-			this._mover = this.fine.searchNode(
-				el,
-				n => n.memoizedProps?.triggerPlayerReposition,
-				50
-			);
-		}
-
-		if ( this._mover )
-			this._mover.memoizedProps.triggerPlayerReposition();
-	}
-
-
 	registerSettings() {
 		super.registerSettings();
 
@@ -220,7 +205,7 @@ export default class Player extends PlayerBase {
 	}
 
 
-	checkCarousel(inst) {
+	checkCarousel(inst) { // eslint-disable-line class-methods-use-this, no-unused-vars
 		/*if ( this.settings.get('channel.hosting.enable') )
 			return;
 
@@ -275,7 +260,7 @@ export default class Player extends PlayerBase {
 	 * @memberof Player
 	 * @returns {void}
 	 */
-	repositionPlayer() {
+	repositionPlayer() { // eslint-disable-line class-methods-use-this
 		// TODO: New implementation that works.
 	}
 
@@ -285,7 +270,7 @@ export default class Player extends PlayerBase {
 		});
 	}
 
-	get hasSquadBar() {
+	get hasSquadBar() { // eslint-disable-line class-methods-use-this
 		// TODO: New implementation that works.
 		return false;
 	}

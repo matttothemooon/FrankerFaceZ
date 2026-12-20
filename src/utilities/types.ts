@@ -14,6 +14,7 @@ import type SocketClient from "../socket";
 import type Apollo from "./compat/apollo";
 import type WebMunch from "./compat/webmunch";
 import type { NamespacedEvents } from "./events";
+import type { GenericModule } from "./module";
 
 /**
  * AddonInfo represents the data contained in an add-on's manifest.
@@ -251,6 +252,20 @@ export interface ExperimentTypeMap {
 
 export interface ModuleEventMap {
 	'main_menu': MainMenuEvents;
+	'i18n': TranslationEvents;
+};
+
+/** Events emitted by the i18n module, which is written in JavaScript. */
+export type TranslationEvents = {
+	':update': [];
+	':transform': [];
+	':changed': [new_locale: string, old_locale: string];
+	':loaded': [keys: string[]];
+	':got-keys': [];
+	':strings-loaded': [];
+	':new-strings': [count: number];
+	':changed-strings': [count: number];
+	':locales-loaded': [];
 };
 
 export type MainMenuEvents = {
@@ -260,7 +275,21 @@ export type MainMenuEvents = {
 	}]
 };
 
+/** The base module of the current site. Sites are written in JavaScript. */
+export type SiteModule = GenericModule & {
+	getSession(): any;
+	getUser(): any;
+	getCore?(): any;
+};
+
+/** The menu button in Twitch's top navigation, which can show toasts. */
+export type MenuButtonModule = GenericModule & {
+	addToast(data: Record<string, any>): void;
+};
+
 export interface ModuleMap {
+	'site': SiteModule;
+	'site.menu_button': MenuButtonModule;
 	'chat': Chat;
 	'chat.actions': Actions;
 	'chat.badges': Badges;

@@ -7,7 +7,7 @@ function do_number(value: any, definition: SettingUiDefinition<number>) {
 	if ( typeof value !== 'number' || isNaN(value) || ! isFinite(value) )
 		return false;
 
-	const bounds = definition.bounds;
+	const bounds = 'bounds' in definition ? definition.bounds : undefined;
 	if ( Array.isArray(bounds) ) {
 		if ( bounds.length >= 3 ) {
 			// [low, inclusive, high, inclusive]
